@@ -1,0 +1,20 @@
+# Development overrides — auto-merged by `docker compose`.
+# Provides hot-reload via bind mounts. Do not use in production.
+services:
+  api:
+    volumes:
+      - ./api:/app/api
+      - ./worker:/app/worker
+    command:
+      - "uvicorn"
+      - "api.main:app"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--reload"
+
+  worker:
+    volumes:
+      - ./api:/app/api
+      - ./worker:/app/worker
