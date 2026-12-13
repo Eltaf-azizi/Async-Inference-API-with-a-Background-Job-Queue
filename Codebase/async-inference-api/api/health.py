@@ -20,3 +20,20 @@ def liveness(redis_conn=Depends(get_redis)):
         logger.exception("Liveness check failed")
         raise HTTPException(status_code=503, detail="Redis unavailable") from exc
 
+
+
+@router.get("/health/ready", tags=["health"])
+def readiness(
+    queue: Queue = Depends(get_queue),
+    redis_conn=Depends(get_redis),
+):
+    try:
+        redis_conn.ping()
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=503, detail="Redis unreachable") from exc
+
+    workers = Worker.all(connection=redis_conn)
+    if not workers:
+        raise HTTPException(status_code=503, detail="No workers available")
+
+    return {"status": "ready", "workers": len(workers), "queue": queue.name}
