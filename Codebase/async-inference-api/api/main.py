@@ -69,6 +69,24 @@ def get_job_status(job_id: str) -> JobResponse:
     )
 
 
+@app.get("/jobs/{job_id}/result", tags=["jobs"])
+def get_job_result(job_id: str) -> dict:
+    """Return only the finished result; 409 while the job is still in flight."""
+    try:
+        job = Job.fetch(job_id, connection=app.state.redis)
+    except NoSuchJobError as exc:
+        raise HTTPException(status_code=404, detail="Job not found") from exc
+
+    if not job.is_finished:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Job is not finished (status={job.get_status()})",
+        )
+    return {"job_id": job.id, "result": job.result}
+
+
+
+
 def create_job(payload: JobCreate) -> JobResponse:
     """Enqueue an inference job and return its ID immediately."""
     job = app.state.queue.enqueue(
