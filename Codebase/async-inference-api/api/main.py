@@ -51,6 +51,24 @@ app.include_router(health_router)
     tags=["jobs"],
 )
 
+
+
+@app.get("/jobs/{job_id}", response_model=JobResponse, tags=["jobs"])
+def get_job_status(job_id: str) -> JobResponse:
+    """Return the current status (and result if finished) of a job."""
+    try:
+        job = Job.fetch(job_id, connection=app.state.redis)
+    except NoSuchJobError as exc:
+        raise HTTPException(status_code=404, detail="Job not found") from exc
+
+    return JobResponse(
+        job_id=job.id,
+        status=_map_status(job.get_status()),
+        result=job.result if job.is_finished else None,
+        error=str(job.exc_info) if job.is_failed else None,
+    )
+
+
 def create_job(payload: JobCreate) -> JobResponse:
     """Enqueue an inference job and return its ID immediately."""
     job = app.state.queue.enqueue(
