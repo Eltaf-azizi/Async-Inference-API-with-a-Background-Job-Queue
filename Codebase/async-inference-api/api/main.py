@@ -42,6 +42,29 @@ app = FastAPI(
 )
 app.include_router(health_router)
 
+
+
+@app.post(
+    "/jobs",
+    response_model=JobResponse,
+    status_code=202,
+    tags=["jobs"],
+)
+
+def create_job(payload: JobCreate) -> JobResponse:
+    """Enqueue an inference job and return its ID immediately."""
+    job = app.state.queue.enqueue(
+        run_inference,
+        payload.text,
+        job_timeout=settings.job_timeout,
+        result_ttl=settings.result_ttl,
+        failure_ttl=settings.failure_ttl,
+        retry=Retry(max=settings.max_retries),
+    )
+    logger.info("Enqueued job %s", job.id)
+    return JobResponse(job_id=job.id, status=JobStatus.QUEUED)
+
+
 def _map_status(rq_status: str) -> JobStatus:
     mapping = {
         "queued": JobStatus.QUEUED,
