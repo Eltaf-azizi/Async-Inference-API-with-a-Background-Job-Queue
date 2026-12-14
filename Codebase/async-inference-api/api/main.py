@@ -18,6 +18,30 @@ from worker.tasks import run_inference
 configure_logging()
 logger = logging.getLogger(__name__)
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.redis = redis.from_url(settings.redis_url, decode_responses=False)
+    app.state.queue = Queue(
+        name=settings.queue_name,
+        connection=app.state.redis,
+        default_timeout=settings.job_timeout,
+    )
+    logger.info("API started; connected to Redis at %s", settings.redis_url)
+    try:
+        yield
+    finally:
+        app.state.redis.close()
+        logger.info("API shutdown complete")
+
+
+app = FastAPI(
+    title="Async Inference API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+app.include_router(health_router)
+
 def _map_status(rq_status: str) -> JobStatus:
     mapping = {
         "queued": JobStatus.QUEUED,
