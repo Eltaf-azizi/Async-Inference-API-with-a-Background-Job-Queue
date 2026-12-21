@@ -14,3 +14,16 @@ def test_install_signal_handlers_installs_handlers():
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
+
+def test_signal_handler_calls_request_stop(monkeypatch):
+    captured = {}
+
+    def fake_signal(sig, handler):
+        captured[sig] = handler
+
+    monkeypatch.setattr(shutdown_mod.signal, "signal", fake_signal)
+    mock_worker = MagicMock()
+    install_signal_handlers(mock_worker)
+
+    captured[signal.SIGTERM](signal.SIGTERM, None)
+    mock_worker.request_stop.assert_called_once()
