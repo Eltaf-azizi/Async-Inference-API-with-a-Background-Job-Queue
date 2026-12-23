@@ -20,6 +20,26 @@ REDIS_URL = os.environ["REDIS_URL"]
 
 
 
+@pytest.fixture(scope="session")
+def redis_conn():
+    conn = redis.from_url(REDIS_URL)
+    try:
+        conn.ping()
+    except redis.ConnectionError:  # pragma: no cover
+        pytest.skip(f"Redis unavailable at {REDIS_URL}")
+    yield conn
+    try:
+        conn.flushdb()
+    finally:
+        conn.close()
+
+
+@pytest.fixture()
+def clean_redis(redis_conn):
+    redis_conn.flushdb()
+    return redis_conn
+
+
 @pytest.fixture()
 def mock_pipeline(monkeypatch):
     """Patch worker.tasks.get_pipeline so no real model is loaded."""
