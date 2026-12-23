@@ -41,6 +41,24 @@ def clean_redis(redis_conn):
 
 
 @pytest.fixture()
+def client(clean_redis):
+    from api.main import app
+
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture()
+def queue(clean_redis):
+    from rq import Queue
+
+    from api.config import settings
+
+    return Queue(settings.queue_name, connection=clean_redis)
+
+
+
+@pytest.fixture()
 def mock_pipeline(monkeypatch):
     """Patch worker.tasks.get_pipeline so no real model is loaded."""
     import worker.tasks as tasks_mod
