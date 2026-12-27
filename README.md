@@ -44,3 +44,35 @@
 
 ---
 
+
+## 🎯 Overview
+
+**Async Inference API** is a production-ready template for serving machine learning models asynchronously. Instead of blocking HTTP requests while a model runs (which can take seconds or minutes), the API accepts a job, returns a job ID immediately, and lets a background worker process it.
+
+
+This pattern is essential for:
+
+- 🧠 **LLM inference** — generation can take 10-60+ seconds
+- 🖼️ **Image processing** — vision models, segmentation, super-resolution
+- 📊 **Batch analytics** — scoring thousands of records
+- 🎬 **Video/audio** — transcription, classification, embedding
+
+The project is built with **free, local tools only** — no paid infrastructure, no cloud accounts. Everything runs on your laptop with Docker Compose.
+
+
+### What makes this project different
+
+This isn't a toy demo. It includes the production concerns that matter:
+
+| Concern | Solution |
+|---|---|
+| **Reliability** | Automatic retries with exponential backoff (`Retry(max=2)`) |
+| **Graceful shutdown** | SIGTERM handler finishes in-flight jobs before exit |
+| **Memory safety** | Result TTL (1h) and failure TTL (24h) prevent Redis bloat |
+| **Observability** | Prometheus metrics + Grafana dashboards out of the box |
+| **Testability** | Unit + integration tests, mocked models, real Redis fixtures |
+| **CI/CD** | GitHub Actions runs lint, typecheck, tests, build, and smoke test |
+| **Scalability** | `docker compose up --scale worker=N` — RQ distributes jobs |
+| **Performance** | Lazy model loading, thread-safe singleton, warm-up hooks |
+
+---
