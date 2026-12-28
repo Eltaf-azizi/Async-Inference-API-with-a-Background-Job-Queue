@@ -161,3 +161,27 @@ This isn't a toy demo. It includes the production concerns that matter:
 Celery shines when you need multiple queues, priority routing, and complex workflows. RQ shines when you need a clean, minimal job queue. This project is the latter.
 
 ---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| **API** | [FastAPI](https://fastapi.tiangolo.com/) 0.115 | Async HTTP framework with auto-generated OpenAPI docs |
+| **Server** | [Uvicorn](https://www.uvicorn.org/) 0.32 | ASGI server (standard extras for HTTP/2) |
+| **Validation** | [Pydantic](https://docs.pydantic.dev/) 2.10 | Request/response schemas, settings management |
+| **Queue** | [RQ](https://python-rq.org/) 2.1 | Redis-backed job queue |
+| **Broker** | [Redis](https://redis.io/) 7.4 | Job storage, results, metadata |
+| **ML** | [Transformers](https://huggingface.co/docs/transformers) 4.47 | HuggingFace pipelines |
+| **ML Runtime** | [PyTorch](https://pytorch.org/) 2.5 (CPU) | Model backend |
+| **HTTP Client** | [httpx](https://www.python-httpx.org/) 0.28 | Async client for tests and load test |
+| **Testing** | [pytest](https://docs.pytest.org/) 8.3 | Unit + integration tests |
+| **Linting** | [ruff](https://docs.astral.sh/ruff/) 0.8 | Fast Python linter + formatter |
+| **Type Checking** | [mypy](https://mypy-lang.org/) 1.13 | Static type analysis |
+| **Load Testing** | [Locust](https://locust.io/) 2.32 | Realistic HTTP load simulation |
+| **Containers** | [Docker Compose](https://docs.docker.com/compose/) | Multi-service orchestration |
+| **CI** | [GitHub Actions](https://github.com/features/actions) | Automated testing and builds |
+| **Metrics** | [rq-exporter](https://github.com/mdawar/rq-exporter) | Prometheus exporter for RQ |
+| **Monitoring** | [Prometheus](https://prometheus.io/) + [Grafana](https://grafana.com/) | Metrics collection + dashboards |
+
+
+---
