@@ -137,3 +137,27 @@ This isn't a toy demo. It includes the production concerns that matter:
 │                                                                          │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
+
+
+### Request Flow
+
+1. **Client** sends `POST /jobs` with `{"text": "I love this"}`
+2. **FastAPI** validates payload, enqueues job in RQ, returns `{"job_id": "...", "status": "queued"}` with HTTP `202`
+3. **RQ** stores the job in Redis under `rq:job:<id>`
+4. **Worker** (any of N) polls `rq:queue:inference`, picks up the job
+5. **Worker** loads HuggingFace pipeline (once per process, cached), runs inference
+6. **Worker** stores result in Redis (`rq:results:<id>`), marks job `finished`
+7. **Client** polls `GET /jobs/<id>` → gets `{"status": "finished", "result": {...}}`
+
+
+
+### Why RQ (not Celery)?
+
+- ✅ **Simpler** — one queue, one Redis, no result backend config
+- ✅ **Lighter** — no beat scheduler, no broker abstraction
+- ✅ **Built-in** — retries, TTLs, job fetches, worker introspection
+- ✅ **Perfect fit** — single workload, no routing complexity
+
+Celery shines when you need multiple queues, priority routing, and complex workflows. RQ shines when you need a clean, minimal job queue. This project is the latter.
+
+---
