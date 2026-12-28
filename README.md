@@ -76,3 +76,36 @@ This isn't a toy demo. It includes the production concerns that matter:
 | **Performance** | Lazy model loading, thread-safe singleton, warm-up hooks |
 
 ---
+
+## ✨ Features
+
+### Core Features
+
+- ✅ **Async job submission** — `POST /jobs` returns `202 Accepted` with a job ID in milliseconds
+- ✅ **Redis-backed queue** — RQ stores job payloads, status, and results in Redis
+- ✅ **Separate worker process** — HuggingFace pipeline runs in a dedicated container
+- ✅ **Status & result endpoints** — poll `GET /jobs/{id}` or fetch `GET /jobs/{id}/result`
+- ✅ **One-command startup** — `docker compose up -d --build` brings up the full stack
+- ✅ **Health probes** — `/health` (liveness) and `/health/ready` (readiness)
+- ✅ **Automated CI** — GitHub Actions runs on every push/PR
+
+### Production Hardening
+
+- 🔒 **Input validation** — Pydantic enforces 1–2000 character text
+- 🔁 **Retries** — failed jobs retry up to 2 times automatically
+- ⏱️ **TTLs** — results expire after 1 hour; failures after 24 hours
+- 🛑 **Graceful shutdown** — 60s grace period, worker finishes current job
+- 📝 **Structured JSON logs** — machine-parseable, ready for ELK/Loki
+- 🏥 **Healthchecks** — Compose gates startup on Redis and API health
+- 🧪 **Test isolation** — every test gets a clean Redis (`FLUSHDB`)
+- 🎭 **Model mocking** — tests never download a 250MB model
+
+### Stretch Goals (Implemented)
+
+- 📊 **Prometheus metrics** — `rq-exporter` exposes queue/worker metrics
+- 📈 **Grafana dashboards** — pre-provisioned `RQ Overview` dashboard
+- 🌊 **Realistic load testing** — Locust harness for HTTP-level simulation
+- 🚀 **Horizontal scaling** — tested with 3+ workers under 50 concurrent jobs
+
+---
+
