@@ -185,3 +185,78 @@ Celery shines when you need multiple queues, priority routing, and complex workf
 
 
 ---
+
+## 📁 Project Structure
+
+```
+async-inference-api/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml                    # CI pipeline (lint → test → build → smoke)
+│
+├── api/                              # FastAPI application layer
+│   ├── __init__.py
+│   ├── main.py                       # App, endpoints, lifespan
+│   ├── config.py                     # Pydantic settings (shared with worker)
+│   ├── schemas.py                    # JobCreate, JobResponse, JobStatus
+│   ├── dependencies.py               # DI helpers (get_redis, get_queue)
+│   ├── logging_conf.py               # JSON log formatter
+│   ├── health.py                     # /health and /health/ready routers
+│   └── Dockerfile                    # Multi-stage API image
+│
+├── worker/                           # RQ worker layer
+│   ├── __init__.py
+│   ├── worker.py                     # Worker entrypoint
+│   ├── tasks.py                      # run_inference(text) — the job function
+│   ├── model_loader.py               # Lazy HF pipeline singleton
+│   ├── shutdown.py                   # SIGTERM/SIGINT handler
+│   └── Dockerfile                    # Multi-stage worker image
+│
+├── tests/                            # Pytest suite
+│   ├── conftest.py                   # Fixtures (Redis, TestClient, mocks)
+│   ├── test_api.py                   # HTTP contract tests
+│   ├── test_tasks.py                 # Task function tests
+│   ├── test_schemas.py               # Pydantic validation tests
+│   ├── test_worker.py                # Signal handler tests
+│   └── integration/
+│       └── test_end_to_end.py        # Real RQ worker thread tests
+│
+├── scripts/                          # Developer tooling
+│   ├── load_test.py                  # 50-job async load test
+│   ├── locustfile.py                 # Locust harness
+│   ├── smoke_test.sh                 # Bash smoke test
+│   └── wait_for_api.sh               # Wait until /health returns 200
+│
+├── monitoring/                       # Observability stack
+│   ├── prometheus.yml                # Scrape config
+│   └── grafana/provisioning/
+│       ├── datasources/datasource.yml
+│       └── dashboards/
+│           ├── dashboard.yml
+│           └── rq-dashboard.json     # Pre-built RQ dashboard
+│
+├── docs/                             # Documentation
+│   ├── ARCHITECTURE.md
+│   ├── API.md
+│   ├── RUNBOOK.md
+│   └── LOAD_TESTING.md
+│
+├── docker-compose.yml                # Full stack orchestration
+├── docker-compose.override.yml       # Dev overrides (hot reload)
+├── requirements.txt                  # Runtime dependencies
+├── requirements-dev.txt              # Test/lint/dev dependencies
+├── pyproject.toml                    # Ruff + mypy configuration
+├── pytest.ini                        # Pytest configuration + markers
+├── .env.example                      # Environment variable template
+├── .dockerignore                     # Keep images small
+├── .gitignore
+├── .editorconfig
+├── Makefile                          # Convenience targets
+├── README.md                         # This file
+└── LICENSE                           # MIT
+```
+
+**49 files, 13 directories.** Every file has a single, clear responsibility.
+
+---
