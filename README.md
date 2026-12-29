@@ -288,3 +288,52 @@ bash --version        # Windows users need Git Bash
 > ⚠️ **Windows users:** you MUST use **Git Bash** (not PowerShell or CMD) to run the `.sh` scripts. Python commands and `docker` commands work in any shell.
 
 ---
+
+## ⚡ Quick Start
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/YOUR_USERNAME/async-inference-api.git
+cd async-inference-api
+
+# 2. Copy the example env file
+cp .env.example .env
+
+# 3. Build and start the full stack (first build ~5-10 min for torch)
+docker compose up -d --build
+
+# 4. Wait for the API to be ready (use Git Bash on Windows)
+bash scripts/wait_for_api.sh
+
+# 5. Run the smoke test
+bash scripts/smoke_test.sh
+# → "Smoke test passed"
+
+# 6. Open the interactive API docs
+# → http://localhost:8000/docs
+```
+
+That's it. The full stack (Redis + API + Worker + Metrics + Dashboards) is running.
+
+### What's Running
+
+| Service | URL | Purpose |
+|---|---|---|
+| FastAPI | http://localhost:8000 | REST API |
+| OpenAPI Docs | http://localhost:8000/docs | Interactive API explorer |
+| Redis | localhost:6379 | Queue + results (internal) |
+| Prometheus | http://localhost:9090 | Metrics collection |
+| Grafana | http://localhost:3000 | Dashboards (admin / admin) |
+| rq-exporter | http://localhost:9726/metrics | Raw Prometheus metrics |
+
+### Tear Down
+
+```bash
+# Stop containers, keep data
+docker compose down
+
+# Stop and wipe all data (Redis, Prometheus, Grafana)
+docker compose down -v
+```
+
+---
