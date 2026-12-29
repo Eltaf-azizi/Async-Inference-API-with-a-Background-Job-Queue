@@ -260,3 +260,31 @@ async-inference-api/
 **49 files, 13 directories.** Every file has a single, clear responsibility.
 
 ---
+
+## 📋 Prerequisites
+
+Before you start, you need:
+
+| Requirement | Minimum | Installation |
+|---|---|---|
+| **Docker Desktop** | 4.30+ | [Download](https://www.docker.com/products/docker-desktop/) |
+| **Docker Compose** | v2 (bundled) | Included with Docker Desktop |
+| **WSL 2** (Windows) | Any | `wsl --install` in PowerShell as admin |
+| **Python** | 3.12+ | [Download](https://www.python.org/downloads/) |
+| **Git Bash** (Windows) | Any | [Download](https://git-scm.com/download/win) |
+| **~5 GB disk** | For images + models | — |
+| **4 GB RAM** | 8 GB recommended | — |
+
+### Verifying Your Setup
+
+```bash
+# All of these should print version numbers
+docker --version
+docker compose version
+python --version
+bash --version        # Windows users need Git Bash
+```
+
+> ⚠️ **Windows users:** you MUST use **Git Bash** (not PowerShell or CMD) to run the `.sh` scripts. Python commands and `docker` commands work in any shell.
+
+---
