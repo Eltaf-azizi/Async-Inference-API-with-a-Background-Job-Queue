@@ -337,3 +337,40 @@ docker compose down -v
 ```
 
 ---
+
+## ⚙️ Configuration
+
+All configuration is environment-driven via `.env` (copy from `.env.example`).
+
+| Variable | Default | Description |
+|---|---|---|
+| `REDIS_URL` | `redis://localhost:6379/0` | Redis connection string |
+| `QUEUE_NAME` | `inference` | RQ queue name |
+| `JOB_TIMEOUT` | `300` | Max job runtime in seconds |
+| `RESULT_TTL` | `3600` | Keep successful results for 1 hour |
+| `FAILURE_TTL` | `86400` | Keep failed jobs for 24 hours |
+| `MAX_RETRIES` | `2` | Automatic retry count for failed jobs |
+| `HF_MODEL_NAME` | `distilbert-base-uncased-finetuned-sst-2-english` | HuggingFace model |
+| `HF_TASK` | `sentiment-analysis` | Pipeline task |
+| `LOG_LEVEL` | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
+
+### Changing the Model
+
+To use a different model (e.g., a larger sentiment model or a completely different task):
+
+```env
+HF_MODEL_NAME=cardiffnlp/twitter-roberta-base-sentiment-latest
+HF_TASK=sentiment-analysis
+```
+
+Then restart the worker:
+
+```bash
+docker compose restart worker
+```
+
+The worker will load the new model on the next job.
+
+> 💡 **Any HuggingFace `pipeline` task works** — `text-classification`, `text-generation`, `summarization`, `translation`, `question-answering`, `ner`, `zero-shot-classification`, `feature-extraction`. Just update `HF_TASK` and `HF_MODEL_NAME`.
+
+---
